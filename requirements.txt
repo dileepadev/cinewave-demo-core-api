@@ -1,0 +1,5 @@
+fastapi[standard]
+# fastapi[all]  # For CORS support
+pydantic
+python-dotenv
+pymongo
