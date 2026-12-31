@@ -64,7 +64,7 @@ Create a `.env` file with your MongoDB connection details. For example:
 
 ```env
 MONGODB_URI=mongodb://localhost:27017
-DATABASE_NAME=cinewave
+MONGODB_DBNAME=cinewave
 ```
 
 > [!NOTE]  
@@ -105,4 +105,4 @@ This opens the interactive **Swagger UI** for testing endpoints.
 
 ## 📝 License
 
-This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo/blob/main/LICENSE)
+This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo-core-api/blob/main/LICENSE)

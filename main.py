@@ -14,7 +14,7 @@ load_dotenv()
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
 MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
-DB_NAME = os.getenv("MONGODB_DB", "dev")
+DB_NAME = os.getenv("MONGODB_DBNAME", "dev")
 ORIGINS_STR = os.getenv("ALLOW_ORIGINS", "")
 ORIGINS = [origin.strip()
            for origin in ORIGINS_STR.split(",") if origin.strip()]
@@ -22,7 +22,7 @@ ORIGINS = [origin.strip()
 app = FastAPI(
     title="CineWave Core API",
     description="CineWave Core API provides endpoints for managing movies, halls, showtimes, and bookings for the CineWave cinema platform.",
-    version="1.0.0",
+    version="0.1.0-beta.1",
     contact={
         "name": "Dileepa Bandara",
         "email": "contact@dileepa.dev",
@@ -30,7 +30,7 @@ app = FastAPI(
     },
     license_info={
         "name": "MIT License",
-        "url": "https://github.com/dileepadev/cinewave-demo/blob/main/LICENSE"
+        "url": "https://github.com/dileepadev/cinewave-demo-core-api/blob/main/LICENSE"
     }
 )
 
