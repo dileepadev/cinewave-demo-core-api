@@ -1,108 +1,104 @@
 # CineWave Core API
 
-The **CineWave Core API** powers the backend of the CineWave platform, handling all essential movie data, hall configurations, showtimes, and bookings. It ensures accurate, real-time data and reliable service with robust validation and modular architecture.
+> The backend of CineWave, a demo cinema in Sri Lanka: accounts, movies, seat holds, payments and staff tools. Two people can never get the same seat, and a payment that arrives late is either honoured or refunded.
 
-## ✨ Features
+[![CI](https://github.com/dileepadev/cinewave-demo-core-api/actions/workflows/ci.yml/badge.svg)](https://github.com/dileepadev/cinewave-demo-core-api/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/dileepadev/cinewave-demo-core-api/actions/workflows/codeql.yml/badge.svg)](https://github.com/dileepadev/cinewave-demo-core-api/actions/workflows/codeql.yml)
 
-* Full CRUD support for **movies**, **halls**, **showtimes**, and **bookings**
-* Prevents double-bookings and invalid seat selections
-* Asynchronous MongoDB integration for performance
-* Modular and maintainable **FastAPI** project structure
-* Interactive API docs available at `/docs`
+**Demo project.** The cinema and its movies are made up, and payments run in test mode only.
 
-## 📁 Folder Structure
+**Stack:** Python 3.14 · FastAPI · Pydantic · MongoDB 8 · uv
 
-```text
-cinewave-core-api/
-├── models/                # Pydantic models (Movie, Hall, Showtime, Booking)
-├── services/              # Business logic and DB operations
-├── routers/               # API route definitions
-├── .env.example           # Example environment configuration
-├── .gitignore             # Files to exclude from version control
-├── main.py                # FastAPI app entry point
-├── README.md              # Project documentation
-└── requirements.txt       # Project dependencies
-```
+## The four repositories
 
-## 🚀 Getting Started
+| Repository | What it does |
+| --- | --- |
+| **cinewave-demo-core-api** (this one) | Accounts, catalog, bookings, payments, admin |
+| [cinewave-demo-agent-api](https://github.com/dileepadev/cinewave-demo-agent-api) | CineAgent, the assistant that finds movies and holds seats |
+| [cinewave-demo-portal](https://github.com/dileepadev/cinewave-demo-portal) | The web app for customers and staff |
+| [cinewave-demo-agent-cli](https://github.com/dileepadev/cinewave-demo-agent-cli) | CineAgent in the terminal |
 
-### 1. Create a virtual environment
+## Features
 
-```bash
-python -m venv .venv
-```
+- **Seat holds.** Seats are held for 10 minutes while the customer pays. A unique index and transactions decide who gets a seat, not a check that can race.
+- **Payments.** The [PayHere](https://www.payhere.lk) sandbox, or a simulated provider that needs no account. Notifications are verified, and receiving one twice changes nothing.
+- **Accounts.** Argon2id passwords, 15-minute Ed25519 access tokens, and refresh tokens that work once. Other services verify tokens from `/.well-known/jwks.json` alone.
+- **Staff tools.** Movies with posters, halls, showtimes with overlap checks, a booking search and a sales summary. The public demo admin can look but not change anything.
+- **Privacy.** Accounts that visitors create are deleted after 7 days. Deleting an account removes the person and keeps the sale without a name.
 
-### 2. Activate the virtual environment
+## Quickstart
 
-#### 🔵 On **macOS/Linux**
+### Everything, with Docker
+
+Clone the four repositories side by side, then:
 
 ```bash
-source .venv/bin/activate
+cd cinewave-demo-core-api
+docker compose up --build
 ```
 
-#### 🔵 On **Windows** (CMD)
+Open <http://localhost:3000> and choose **Use demo account**.
 
-```cmd
-.venv\Scripts\activate.bat
-```
+| Demo account | Email | Password |
+| --- | --- | --- |
+| Customer | `demo@cinewave.example` | `cinewave-demo` |
+| Staff, read-only | `staff@cinewave.example` | `cinewave-staff` |
 
-#### 🔵 On **Windows** (PowerShell)
+### Only this API
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
+You need [uv](https://docs.astral.sh/uv/) and Docker.
 
 ```bash
-pip install -r requirements.txt
+docker compose up --detach --wait mongo
+cp .env.example .env
+uv sync
+uv run cinewave-core seed
+uv run uvicorn cinewave_core.main:create_app --factory --reload
 ```
 
-### 4. Configure environment variables
+The interactive documentation is at <http://localhost:8000/docs>.
 
-Create a `.env` file with your MongoDB connection details. For example:
+## Configuration
 
-```env
-MONGODB_URI=mongodb://localhost:27017
-MONGODB_DBNAME=cinewave
-```
+Every setting is in [.env.example](.env.example) with its default. In production you need at least:
 
-> [!NOTE]  
-> You can copy and modify from a `.env.example` if provided.
+| Variable | Why |
+| --- | --- |
+| `ENVIRONMENT=production` | Makes missing secrets an error at start-up |
+| `MONGODB_URI`, `MONGODB_DBNAME` | A replica set (Atlas is one), and a **new** database. The API refuses to start on a database it didn't create |
+| `JWT_PRIVATE_KEY` | From `uv run cinewave-core generate-key` |
+| `PAYMENT_SECRET` | Any long random string |
+| `PROXY_SECRET` | The same value as in the portal, so rate limits count visitors and not the portal |
 
-### 5. Start the server
+## Commands
 
-#### 🔧 Development Server
+| Command | What it does |
+| --- | --- |
+| `cinewave-core seed` | Adds the demo accounts, movies, halls and two weeks of showtimes. Safe to repeat |
+| `cinewave-core reset-demo --yes` | **Deletes everything** in the configured database, then seeds it |
+| `cinewave-core generate-key` | Prints a new signing key |
+| `cinewave-core openapi` | Prints the OpenAPI document |
+
+## Development
 
 ```bash
-fastapi dev main.py
+uv run ruff check . && uv run ruff format --check .
+uv run pyright
+uv run pytest
 ```
 
-#### 🚀 Production Server
+The tests run against a real MongoDB, because the rules they check live in its transactions. They use a database of their own and drop it afterwards. Set `TEST_MONGODB_URI` to use another server.
 
-```bash
-fastapi run main.py
-```
+## Documentation
 
-> [!IMPORTANT]
-> If port `8000` is already in use by another application, you can specify an alternative port using the `--port` flag.
-> See the examples below:
->
-> ```bash
-> # 🔧 Development Server
-> fastapi dev main.py --port 5000
-> ```
->
-> ```bash
-> # 🚀 Production Server
-> fastapi run main.py --port 5000
-> ```
+- [Architecture](docs/architecture.md): the parts, the booking lifecycle and the data
+- [Payments](docs/payments.md): the flow, and how to test PayHere
+- [Threat model](docs/threat-model.md): what is protected, how, and what isn't
 
-### 6. Access the API
+## Contributing
 
-Visit: [http://localhost:8000/docs](http://localhost:8000/docs)
-This opens the interactive **Swagger UI** for testing endpoints.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
-## 📝 License
+## License
 
-This project is licensed under the [MIT License](https://github.com/dileepadev/cinewave-demo-core-api/blob/main/LICENSE)
+[MIT](LICENSE)
