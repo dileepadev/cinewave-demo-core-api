@@ -1,6 +1,6 @@
 [project]
 name = "cinewave-core-api"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "The CineWave cinema's backend: accounts, catalog, seat holds, payments and admin."
 readme = "README.md"
 license = "MIT"
